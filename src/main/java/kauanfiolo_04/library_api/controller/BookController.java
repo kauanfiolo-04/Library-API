@@ -26,17 +26,11 @@ public class BookController implements GenericController {
 
     @PostMapping
     public ResponseEntity<?> save(@RequestBody @Valid RegisterBookDTO dto) {
-        try {
-            Book book = mapper.toEntity(dto);
-            service.save(book);
+        Book book = mapper.toEntity(dto);
+        service.save(book);
 
-            URI location = generateHeaderLocation(book.getId());
+        URI location = generateHeaderLocation(book.getId());
 
-            return ResponseEntity.created(location).build();
-        } catch (DuplicatedRegisterException e) {
-            ResponseError errorDTO = ResponseError.conflict(e.getMessage());
-
-            return ResponseEntity.status(errorDTO.status()).body(errorDTO);
-        }
+        return ResponseEntity.created(location).build();
     }
 }

@@ -1,6 +1,8 @@
 package kauanfiolo_04.library_api.controller.common;
 
 import kauanfiolo_04.library_api.controller.dto.ResponseError;
+import kauanfiolo_04.library_api.exception.DuplicatedRegisterException;
+import kauanfiolo_04.library_api.exception.NotAllowedOperationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -30,6 +32,28 @@ public class GlobalExceptionHandler {
             HttpStatus.UNPROCESSABLE_CONTENT.value(),
             "Validation error.",
             errorsList
+        );
+    }
+
+    @ExceptionHandler(DuplicatedRegisterException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ResponseError handleDuplicatedRegisterException(DuplicatedRegisterException e) {
+        return ResponseError.conflict(e.getMessage());
+    }
+
+    @ExceptionHandler(NotAllowedOperationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ResponseError handleNotAllowedOperationException(NotAllowedOperationException e) {
+        return ResponseError.defaultResponse(e.getMessage());
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ResponseError handleNotTreatedErrors(RuntimeException e) {
+        return new ResponseError(
+            HttpStatus.INTERNAL_SERVER_ERROR.value(),
+            "Unexpected error. Get in touch with administration.",
+            List.of()
         );
     }
 }

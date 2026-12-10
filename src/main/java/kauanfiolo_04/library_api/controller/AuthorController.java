@@ -30,18 +30,12 @@ public class AuthorController implements GenericController {
 
     @PostMapping
     public ResponseEntity<?> save(@RequestBody @Valid AuthorDTO dto) {
-        try {
-            Author author = mapper.toEntity(dto);
-            service.save(author);
+        Author author = mapper.toEntity(dto);
+        service.save(author);
 
-            URI location = generateHeaderLocation(author.getId());
+        URI location = generateHeaderLocation(author.getId());
 
-            return ResponseEntity.created(location).build();
-        } catch (DuplicatedRegisterException e) {
-            ResponseError errorDTO = ResponseError.conflict(e.getMessage());
-
-            return ResponseEntity.status(errorDTO.status()).body(errorDTO);
-        }
+        return ResponseEntity.created(location).build();
     }
 
     @GetMapping("/{id}")
@@ -64,22 +58,17 @@ public class AuthorController implements GenericController {
         return ResponseEntity.notFound().build();
     }
 
+    // indempontente
     @DeleteMapping("/{id}")
     public ResponseEntity<?> delete(@PathVariable("id") String id) {
-        try {
-            UUID authorId = UUID.fromString(id);
+        UUID authorId = UUID.fromString(id);
 
-            Optional<Author> authorOpt = service.getById(authorId);
+        Optional<Author> authorOpt = service.getById(authorId);
 
-            if (authorOpt.isEmpty()) return ResponseEntity.notFound().build();
+        if (authorOpt.isEmpty()) return ResponseEntity.notFound().build();
 
-            service.delete(authorOpt.get());
-            return ResponseEntity.noContent().build();
-        } catch (NotAllowedOperationException e) {
-            ResponseError errorDTO = ResponseError.defaultResponse(e.getMessage());
-
-            return ResponseEntity.status(errorDTO.status()).body(errorDTO);
-        }
+        service.delete(authorOpt.get());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping
@@ -104,25 +93,19 @@ public class AuthorController implements GenericController {
         @PathVariable("id") String id,
         @RequestBody AuthorDTO dto
     ) {
-        try {
-            UUID authorId = UUID.fromString(id);
+        UUID authorId = UUID.fromString(id);
 
-            Optional<Author> authorOpt = service.getById(authorId);
+        Optional<Author> authorOpt = service.getById(authorId);
 
-            if (authorOpt.isEmpty()) return ResponseEntity.notFound().build();
+        if (authorOpt.isEmpty()) return ResponseEntity.notFound().build();
 
-            Author author = authorOpt.get();
-            author.setName(dto.name());
-            author.setBirthDate(dto.birthDate());
-            author.setNationality(dto.nationality());
+        Author author = authorOpt.get();
+        author.setName(dto.name());
+        author.setBirthDate(dto.birthDate());
+        author.setNationality(dto.nationality());
 
-            service.update(author);
+        service.update(author);
 
-            return ResponseEntity.noContent().build();
-        } catch (DuplicatedRegisterException e) {
-            ResponseError errorDTO = ResponseError.conflict(e.getMessage());
-
-            return ResponseEntity.status(errorDTO.status()).body(errorDTO);
-        }
+        return ResponseEntity.noContent().build();
     }
 }
