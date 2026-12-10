@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import kauanfiolo_04.library_api.controller.dto.AuthorDTO;
 import kauanfiolo_04.library_api.controller.dto.AuthorResponseDTO;
 import kauanfiolo_04.library_api.controller.dto.ResponseError;
+import kauanfiolo_04.library_api.controller.mappers.AuthorMapper;
 import kauanfiolo_04.library_api.exception.DuplicatedRegisterException;
 import kauanfiolo_04.library_api.exception.NotAllowedOperationException;
 import kauanfiolo_04.library_api.model.Author;
@@ -22,21 +23,18 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/authors")
 @RequiredArgsConstructor
-public class AuthorController {
+public class AuthorController implements GenericController {
 
     private final AuthorService service;
+    private final AuthorMapper mapper;
 
     @PostMapping
-    public ResponseEntity<?> save(@RequestBody @Valid AuthorDTO authorDTO) {
+    public ResponseEntity<?> save(@RequestBody @Valid AuthorDTO dto) {
         try {
-            Author author = authorDTO.mapToAuthor();
+            Author author = mapper.toEntity(dto);
             service.save(author);
 
-            URI location = ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(author.getId())
-                .toUri();
+            URI location = generateHeaderLocation(author.getId());
 
             return ResponseEntity.created(location).build();
         } catch (DuplicatedRegisterException e) {

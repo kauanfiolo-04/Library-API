@@ -1,5 +1,6 @@
 package kauanfiolo_04.library_api.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -38,6 +39,7 @@ public class Author {
     private String nationality;
 
     @OneToMany(mappedBy = "author", cascade = CascadeType.ALL)
+    // @JsonIgnore
     private List<Book> books = new ArrayList<>();
 
     @CreatedDate
