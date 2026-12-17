@@ -7,13 +7,16 @@ import kauanfiolo_04.library_api.controller.dto.SearchBookResponseDTO;
 import kauanfiolo_04.library_api.controller.mappers.BookMapper;
 import kauanfiolo_04.library_api.exception.DuplicatedRegisterException;
 import kauanfiolo_04.library_api.model.Book;
+import kauanfiolo_04.library_api.model.BookGenre;
 import kauanfiolo_04.library_api.service.BookService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/books")
@@ -52,5 +55,23 @@ public class BookController implements GenericController {
             }).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    @GetMapping
+    public ResponseEntity<List<SearchBookResponseDTO>> search(
+        @RequestParam(value = "isbn", required = false)
+        String isbn,
+        @RequestParam(value = "title", required = false)
+        String title,
+        @RequestParam(value = "author-name", required = false)
+        String authorName,
+        @RequestParam(value = "genre", required = false)
+        BookGenre genre,
+        @RequestParam(value = "pub-year", required = false)
+        Integer pubYear
+    ) {
+        var result = service.search(isbn, title, authorName, genre, pubYear);
 
+        var response = result.stream().map(mapper::toDTO).collect(Collectors.toList());
+
+        return ResponseEntity.ok(response);
+    }
 }

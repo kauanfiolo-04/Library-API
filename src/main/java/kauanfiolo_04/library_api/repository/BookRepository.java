@@ -4,6 +4,7 @@ import kauanfiolo_04.library_api.model.Author;
 import kauanfiolo_04.library_api.model.Book;
 import kauanfiolo_04.library_api.model.BookGenre;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,7 +18,7 @@ import java.util.UUID;
 /**
  * @see BookRepositoryTest
  */
-public interface BookRepository extends JpaRepository<Book, UUID> {
+public interface BookRepository extends JpaRepository<Book, UUID>, JpaSpecificationExecutor<Book> {
 
     // Query Methods //
 
