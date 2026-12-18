@@ -66,4 +66,11 @@ public class BookService {
 
         return repository.findAll(specs);
     }
+
+    public void update(Book book) {
+        if (book.getId() == null)
+            throw new IllegalArgumentException("Book not found in the DB");
+
+        repository.save(book);
+    }
 }

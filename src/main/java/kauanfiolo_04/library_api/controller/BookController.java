@@ -74,4 +74,23 @@ public class BookController implements GenericController {
 
         return ResponseEntity.ok(response);
     }
+
+    @PutMapping("{id}")
+    public ResponseEntity<?> update(@PathVariable("id") String id, @RequestBody @Valid RegisterBookDTO dto) {
+        return service.getById(UUID.fromString(id))
+            .map(book -> {
+                Book aux = mapper.toEntity(dto);
+
+                book.setPublishDate(aux.getPublishDate());
+                book.setIsbn(aux.getIsbn());
+                book.setPrice(aux.getPrice());
+                book.setGenre(aux.getGenre());
+                book.setTitle(aux.getTitle());
+                book.setAuthor(aux.getAuthor());
+
+                service.update(book);
+
+                return ResponseEntity.noContent().build();
+            }).orElseGet(() -> ResponseEntity.notFound().build());
+    }
 }
