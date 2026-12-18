@@ -2,6 +2,7 @@ package kauanfiolo_04.library_api.controller.common;
 
 import kauanfiolo_04.library_api.controller.dto.ResponseError;
 import kauanfiolo_04.library_api.exception.DuplicatedRegisterException;
+import kauanfiolo_04.library_api.exception.InvalidFieldException;
 import kauanfiolo_04.library_api.exception.NotAllowedOperationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -45,6 +46,18 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ResponseError handleNotAllowedOperationException(NotAllowedOperationException e) {
         return ResponseError.defaultResponse(e.getMessage());
+    }
+
+    @ExceptionHandler(InvalidFieldException.class)
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+    public ResponseError handleInvalidFieldException(InvalidFieldException e) {
+        return new ResponseError(
+            HttpStatus.UNPROCESSABLE_CONTENT.value(),
+            "Validation error.",
+            List.of(new kauanfiolo_04.library_api.controller.dto.FieldError(
+                e.getField(), e.getMessage()
+            ))
+        );
     }
 
     @ExceptionHandler(RuntimeException.class)
